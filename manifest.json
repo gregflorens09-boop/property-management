@@ -1,0 +1,16 @@
+{
+  "name": "Gestion Biens",
+  "short_name": "Gestion Biens",
+  "description": "Gestion interne des réservations et checklists pour les biens en location",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F6E56",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

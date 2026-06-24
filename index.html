@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gestion Biens — Tableau de bord</title>
+<meta name="theme-color" content="#0F6E56">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #efefec;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b68;
+    --text-tertiary: #9b9b97;
+    --border: #e3e2dd;
+    --border-strong: #c9c8c1;
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --teal-text: #085041;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --coral: #993C1D;
+    --coral-bg: #FAECE7;
+    --coral-text: #4A1B0C;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 15px; }
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 0.5px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg-primary);
+    z-index: 10;
+  }
+  .top-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo-mark, .icon-btn {
+    width: 34px; height: 34px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: none; cursor: pointer; background: var(--teal-bg); color: var(--teal-text);
+  }
+  .icon-btn { background: var(--bg-primary); border: 0.5px solid var(--border-strong); color: var(--text-primary); }
+  .icon-btn:active { transform: scale(0.96); }
+  .top-bar-title { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-bar-sub { font-size: 11px; color: var(--text-tertiary); margin: 0; }
+  .sync-btn {
+    display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-strong); background: transparent; cursor: pointer; color: var(--text-secondary);
+    font-size: 11px; flex-shrink: 0;
+  }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #97C459; flex-shrink: 0; }
+  .sync-dot.offline { background: var(--coral); }
+  .content { padding: 16px; flex: 1; padding-bottom: 40px; }
+  .section-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0 0 8px; }
+  .today-section { margin-bottom: 18px; }
+  .event-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg-secondary); border-left: 3px solid; border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 9px 11px; margin-bottom: 6px;
+  }
+  .event-row span:first-child { font-size: 13px; font-weight: 600; }
+  .event-row span:last-child { font-size: 12px; color: var(--text-secondary); }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 13px 15px; }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin: 0 0 2px; }
+  .stat-value { font-size: 24px; font-weight: 600; margin: 0; }
+  .empty-state { text-align: center; padding: 32px 12px; color: var(--text-secondary); }
+  .empty-state svg { color: var(--text-tertiary); margin-bottom: 8px; }
+  .empty-state p:first-of-type { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+  .empty-state p:last-of-type { font-size: 12px; color: var(--text-tertiary); }
+  .property-card {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: var(--bg-primary); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 13px 15px; cursor: pointer; text-align: left;
+    margin-bottom: 8px;
+  }
+  .property-card:active { background: var(--bg-secondary); }
+  .property-name-row { display: flex; align-items: center; gap: 8px; }
+  .property-name { font-size: 15px; font-weight: 600; margin: 0; }
+  .property-location { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 0; }
+  .task-badge {
+    background: var(--coral-bg); color: var(--coral-text); font-size: 11px; font-weight: 600;
+    padding: 1px 7px; border-radius: var(--radius-md);
+  }
+  .dashed-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    padding: 12px; margin-top: 6px; border-radius: var(--radius-md);
+    border: 1px dashed var(--border-strong); background: transparent; cursor: pointer;
+    color: var(--text-secondary); font-size: 13.5px;
+  }
+  .dashed-btn:active { background: var(--bg-secondary); }
+  .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-bottom: 0.5px solid var(--border); }
+  .checkbox {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong);
+    background: var(--bg-primary); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; margin-top: 1px; padding: 0;
+  }
+  .checkbox.done { background: var(--teal); border-color: var(--teal); }
+  .task-label { font-size: 14px; margin: 0; line-height: 1.4; }
+  .task-label.done { text-decoration: line-through; color: var(--text-tertiary); }
+  .task-meta { display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .cat-pill { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 3px; }
+  .delete-icon-btn { background: none; border: none; cursor: pointer; color: var(--text-tertiary); display: flex; padding: 5px; flex-shrink: 0; }
+  .tab-bar { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+  .tab {
+    display: flex; align-items: center; padding: 9px 4px; font-size: 14px; color: var(--text-secondary);
+    background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; margin-right: 18px;
+  }
+  .tab.active { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--teal); }
+  .booking-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px 15px; margin-bottom: 8px; }
+  .booking-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .guest-name { font-size: 14.5px; font-weight: 600; margin: 0; }
+  .booking-dates { font-size: 12.5px; color: var(--text-secondary); margin: 3px 0 0; }
+  .generate-btn {
+    display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 11px;
+    border-radius: var(--radius-md); border: 0.5px solid var(--border-strong);
+    background: var(--bg-secondary); cursor: pointer; font-size: 12.5px; color: var(--text-primary); width: 100%; justify-content: center;
+  }
+  details summary { font-size: 12px; color: var(--text-tertiary); cursor: pointer; padding: 6px 0; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  .danger-zone { margin-top: 30px; border-top: 0.5px solid var(--border); padding-top: 16px; }
+  .delete-link { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 12.5px; padding: 4px 0; }
+  .confirm-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .small-btn { padding: 7px 11px; border-radius: var(--radius-md); border: 0.5px solid var(--border-strong); background: var(--bg-primary); cursor: pointer; font-size: 12.5px; }
+  .small-btn.danger { color: var(--coral-text); border-color: var(--coral); }
+  .form-title { font-size: 17px; font-weight: 600; margin: 0 0 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-strong); background: var(--bg-primary); color: var(--text-primary);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+  .field textarea { resize: vertical; }
+  .cat-choice {
+    display: flex; align-items: center; gap: 9px; padding: 11px 13px;
+    border-radius: var(--radius-md); cursor: pointer; text-align: left; width: 100%;
+    border: 1px solid var(--border-strong); background: var(--bg-primary); margin-bottom: 7px;
+  }
+  .cat-choice.active { border: 1.5px solid; }
+  .form-actions { display: flex; gap: 8px; margin-top: 22px; }
+  .form-btn {
+    flex: 1; padding: 11px; border-radius: var(--radius-md); border: 0.5px solid var(--border-strong);
+    background: var(--bg-primary); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-primary);
+  }
+  .form-btn.primary { background: var(--teal); color: white; border-color: var(--teal); }
+  .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 12px; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .error-banner {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--coral-bg); color: var(--coral-text);
+    padding: 10px 14px; border-radius: var(--radius-md); font-size: 12.5px; margin-bottom: 14px;
+  }
+  .error-banner button { background: none; border: none; cursor: pointer; color: inherit; display: flex; }
+  .setup-screen { padding: 24px 20px; max-width: 480px; margin: 0 auto; }
+  .setup-screen h1 { font-size: 20px; margin-bottom: 8px; }
+  .setup-screen p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+  .setup-screen textarea {
+    width: 100%; height: 160px; font-family: monospace; font-size: 12px; padding: 12px;
+    border-radius: var(--radius-md); border: 0.5px solid var(--border-strong); margin-bottom: 12px;
+  }
+  .setup-screen .form-btn.primary { width: 100%; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1e; --bg-secondary: #262628; --bg-tertiary: #0e0e0f;
+      --text-primary: #f2f2f0; --text-secondary: #a8a8a4; --text-tertiary: #75756f;
+      --border: #38383a; --border-strong: #48484a;
+      --teal-bg: #0a2b22; --teal-text: #5dcaa5;
+      --amber-bg: #2b1f08; --amber-text: #efb058;
+      --coral-bg: #2b160c; --coral-text: #f0997b;
+      --blue-bg: #0a1f33; --blue-text: #85b7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
